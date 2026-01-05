@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Pedagógico Avanzado</title>
+    
+    <!-- Librerías Externas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    
+    <!-- Google Fonts & Iconos -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css"><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/thin/style.css"><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/light/style.css"><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css"><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css"><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/duotone/style.css">
+
+    <style>
+        :root {
+            /* Paleta Verde Pastel Profesional */
+            --bg-body: #E8F5E9; 
+            --bg-card: #FFFFFF;
+            
+            --primary: #81C784; 
+            --primary-dark: #2E7D32; 
+            --primary-light: #C8E6C9;
+            
+            --secondary: #81D4FA; 
+            --secondary-dark: #0277BD;
+            
+            --accent: #FFCCBC; 
+            --accent-dark: #D84315;
+            
+            --text-main: #37474F;
+            --text-light: #78909C;
+            
+            --shadow: 0 8px 24px rgba(46, 125, 50, 0.08);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+        }
+
+        .main-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 40px;
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        header h1 {
+            color: var(--primary-dark);
+            font-weight: 800;
+            font-size: 2.5rem;
+            letter-spacing: -1px;
+        }
+        
+        header p { color: var(--text-light); font-size: 1.1rem; margin-top: 5px; }
+
+        /* --- Botones Header / Inicio --- */
+        .header-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        /* --- Zonas de Carga --- */
+        .upload-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .drop-zone {
+            background: white;
+            border: 3px dashed #B0BEC5;
+            border-radius: var(--radius);
+            padding: 50px 20px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            background: #F1F8E9;
+            border-color: var(--primary-dark);
+            transform: translateY(-5px);
+        }
+
+        .drop-zone.loaded {
+            border-style: solid;
+            border-color: var(--primary);
+            background: #E8F5E9;
+        }
+
+        .drop-zone i { font-size: 3.5rem; color: var(--primary); margin-bottom: 15px; }
+        .drop-zone h3 { color: var(--text-main); margin-bottom: 5px; }
+        .drop-zone p { font-size: 0.9rem; color: var(--text-light); }
+        .drop-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+        /* --- Botones --- */
+        .btn {
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.1); }
+        
+        .btn-primary { background: var(--primary-dark); color: white; width: 100%; justify-content: center; font-size: 1.2rem; padding: 18px; }
+        .btn-info { background: var(--secondary); color: white; }
+        .btn-demo { background: var(--accent); color: white; }
+        .btn-danger { background: #EF5350; color: white; }
+        .btn-excel { background: #66BB6A; color: white; }
+        .btn-pdf { background: #FF7043; color: white; }
+        .btn-pdf-batch { background: #5C6BC0; color: white; }
+
+        /* --- Modal Instrucciones --- */
+        .modal {
+            display: none; 
+            position: fixed; 
+            top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.5); 
+            z-index: 1000; 
+            justify-content: center; 
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-close {
+            position: absolute; top: 20px; right: 20px;
+            background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light);
+        }
+
+        /* --- Navegación --- */
+        .tabs-nav {
+            display: flex;
+            justify-content: center;
+            background: white;
+            padding: 10px;
+            border-radius: 50px;
+            margin-bottom: 30px;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow);
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            border: none;
+            background: transparent;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            color: var(--text-light);
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-dark);
+            color: white;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.2);
+        }
+
+        .tab-content { display: none; animation: fadeIn 0.5s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Cards & Tables --- */
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border: 1px solid #F1F8E9;
+        }
+
+        .card h3 {
+            color: var(--primary-dark);
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-light);
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-responsive { overflow-x: auto; border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        th { 
+            background: #F1F8E9; 
+            color: var(--primary-dark); 
+            padding: 15px; 
+            text-align: left; 
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            border-bottom: 2px solid var(--primary);
+        }
+        td { padding: 12px 15px; border-bottom: 1px solid #ECEFF1; color: var(--text-main); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #FAFAFA; }
+
+        /* Badges */
+        .badge { padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; display: inline-block; }
+        .bg-sb { background: #C8E6C9; color: #1B5E20; } 
+        .bg-nt { background: #DCEDC8; color: #33691E; } 
+        .bg-bi { background: #FFF9C4; color: #F57F17; } 
+        .bg-su { background: #FFE0B2; color: #E65100; } 
+        .bg-in { background: #FFCDD2; color: #B71C1C; } 
+
+        /* --- Select Individual --- */
+        .ind-select-container {
+            background: #F5F5F5;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .ind-select {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-family: 'Nunito';
+            font-size: 1rem;
+            min-width: 300px;
+        }
+        .individual-report { display: none; animation: fadeIn 0.4s; }
+
+        /* --- Grid Conclusiones --- */
+        .conclusions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .col-conclusion {
+            background: #FAFAFA;
+            padding: 20px;
+            border-radius: 12px;
+            border-top: 5px solid #ccc;
+        }
+        .col-strength { border-color: #66BB6A; background: #F1F8E9; }
+        .col-weakness { border-color: #EF5350; background: #FFEBEE; }
+        .col-reco { border-color: #42A5F5; background: #E3F2FD; }
+        .conclusion-list li { margin-bottom: 12px; line-height: 1.6; margin-left: 20px; color: #455A64; }
+
+        /* --- Utilidades --- */
+        .hidden { display: none !important; }
+        .chart-container { position: relative; height: 350px; width: 100%; }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: var(--text-light);
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius);
+        }
+        footer a { color: var(--secondary-dark); text-decoration: none; font-weight: bold; }
+    </style>
+<style type="text/css">
+.grande { font-size: 60px; }
+</style>
+<script>
+// Escribir aqui el código Javascript
+</script>
+</head>
+<body>
+
+    <!-- Modal Instrucciones -->
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <h2 style="color:var(--primary-dark); margin-bottom:15px;"><i class="ph ph-book-open"></i> Guía de Uso Rápida</h2>
+            <ol style="margin-left: 20px; line-height: 1.8; color: var(--text-main);">
+                <li><strong>Prepara tus archivos:</strong> Necesitas dos archivos Excel (.xlsx):
+                    <ul>
+                        <li>Uno con las calificaciones de las <strong>Competencias Específicas</strong>.</li>
+                        <li>Otro con las calificaciones de los <strong>Criterios de Evaluación</strong>.</li>
+                    </ul>
+                </li>
+                <li><strong>Formato Requerido:</strong>
+                    <ul>
+                        <li>Fila 1: Encabezados (Ej: Nombre, CE1, CE2...).</li>
+                        <li>Columna A: Nombres de los estudiantes.</li>
+                        <li>Resto de celdas: Calificaciones numéricas.</li>
+                    </ul>
+                </li>
+                <li><strong>Sube los datos:</strong> Arrastra cada archivo a su recuadro correspondiente en la pantalla de inicio.</li>
+                <li><strong>Analiza:</strong> Pulsa el botón "Analizar Datos" que aparecerá tras cargar ambos archivos.</li>
+                <li><strong>Explora y Exporta:</strong> Navega por las pestañas para ver gráficos y descarga informes profesionales en PDF.</li>
+            </ol>
+            <div style="margin-top:25px; text-align:right;">
+                <button class="btn btn-info" onclick="closeModal()">¡Entendido!</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-wrapper">
+        <header>
+            <h1><i class="ph ph-presentation-chart"></i> Análisis Gráfico del Aprendizaje</h1>
+            <p>Herramienta avanzada de gestión pedagógica</p>
+        </header>
+
+        <!-- PANTALLA DE CARGA -->
+        <div id="uploadScreen">
+            <div class="card" style="text-align: center; border:none; box-shadow:none; background:transparent;">
+                <h2 style="color:var(--text-main); margin-bottom: 20px;">Bienvenido/a. Comencemos subiendo los datos.</h2>
+                
+                <!-- Botones Nuevos: Instrucciones y Demo -->
+                <div class="header-actions">
+                    <button class="btn btn-info" onclick="openModal()">
+                        <i class="ph ph-info"></i> Instrucciones de Uso
+                    </button>
+                    <button class="btn btn-demo" onclick="runDemo()">
+                        <i class="ph ph-lightning"></i> Prueba Rápida (Demo)
+                    </button>
+                </div>
+            </div>
+            
+            <div class="upload-section">
+                <!-- Zona Competencias -->
+                <div class="drop-zone" id="zoneCE">
+                    <input type="file" id="fileCE" accept=".xlsx,.xls" onchange="handleFile(this, 'CE')">
+                    <i class="ph ph-chart-bar"></i>
+                    <h3>Competencias Específicas</h3>
+                    <p id="statusCE">Arrastra el Excel aquí o haz clic</p>
+                </div>
+                <!-- Zona Criterios -->
+                <div class="drop-zone" id="zoneCrit">
+                    <input type="file" id="fileCrit" accept=".xlsx,.xls" onchange="handleFile(this, 'Crit')">
+                    <i class="ph ph-list-checks"></i>
+                    <h3>Criterios de Evaluación</h3>
+                    <p id="statusCrit">Arrastra el Excel aquí o haz clic</p>
+                </div>
+            </div>
+
+            <button class="btn btn-primary hidden" id="analyzeBtn" onclick="processData()">
+                <i class="ph ph-rocket-launch"></i> ANALIZAR DATOS
+            </button>
+        </div>
+
+        <!-- PANTALLA DE RESULTADOS -->
+        <div id="resultsScreen" class="hidden">
+            
+            <!-- Menú de Navegación -->
+            <div class="tabs-nav">
+                <button class="tab-btn active" onclick="showTab('tab-competencias', this)">
+                    <i class="ph ph-chart-line-up"></i> Competencias
+                </button>
+                <button class="tab-btn" onclick="showTab('tab-criterios', this)">
+                    <i class="ph ph-checks"></i> Criterios
+                </button>
+                <button class="tab-btn" onclick="showTab('tab-conclusiones', this)">
+                    <i class="ph ph-lightbulb"></i> Conclusiones
+                </button>
+                <button class="tab-btn" onclick="showTab('tab-exportar', this)">
+                    <i class="ph ph-export"></i> Exportación
+                </button>
+            </div>
+
+            <!-- CONTENIDO: COMPETENCIAS -->
+            <div id="tab-competencias" class="tab-content active">
+                
+                <!-- 1. Estadísticas Generales -->
+                <div class="card">
+                    <h3><i class="ph ph-calculator"></i> Estadísticas Generales (Competencias)</h3>
+                    <div class="table-responsive">
+                        <table id="tableStatsCE">
+                            <thead>
+                                <tr>
+                                    <th>Nº Estudiantes</th>
+                                    <th>Nota Media</th>
+                                    <th>Aprobados (≥5)</th>
+                                    <th>Suspensos (&lt;5)</th>
+                                    <th>Sobresaliente (9-10)</th>
+                                    <th>Notable (7-9)</th>
+                                    <th>Bien (6-7)</th>
+                                    <th>Suficiente (5-6)</th>
+                                    <th>Insuficiente (0-5)</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. Gráfico Lineal -->
+                <div class="card">
+                    <h3><i class="ph ph-chart-line"></i> Distribución de Notas Medias del Grupo</h3>
+                    <div class="chart-container">
+                        <canvas id="chartLineCE"></canvas>
+                    </div>
+                </div>
+
+                <!-- 3. Análisis de Dificultad -->
+                <div class="card">
+                    <h3><i class="ph ph-trend-up"></i> Análisis de Dificultad por Competencia</h3>
+                    <div class="table-responsive">
+                        <table id="tableDiffCE">
+                            <thead>
+                                <tr>
+                                    <th>Competencia</th>
+                                    <th>Media Grupo</th>
+                                    <th>Aprobados (Nº / %)</th>
+                                    <th>Suspensos (Nº / %)</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 4. Suspensos -->
+                <div class="card" style="border-left: 5px solid #EF5350;">
+                    <h3 style="color:#D32F2F"><i class="ph ph-warning-circle"></i> Alumnado con Dificultades (Suspensos)</h3>
+                    <div class="table-responsive">
+                        <table id="tableFailsCE">
+                            <thead><tr><th>Competencia</th><th>Estudiantes con nota &lt; 5.0</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 5. ANÁLISIS INDIVIDUALIZADO CE -->
+                <div class="card" style="border-top: 4px solid var(--secondary);">
+                    <h3 style="color:var(--secondary-dark)"><i class="ph ph-user-focus"></i> Análisis Individualizado (Competencias)</h3>
+                    <div class="ind-select-container">
+                        <label>Selecciona un estudiante:</label><br>
+                        <select id="selectIndCE" class="ind-select" onchange="renderIndividualCE()"></select>
+                    </div>
+                    
+                    <div id="reportIndCE" class="individual-report">
+                        <!-- Tabla Resumen -->
+                        <div class="table-responsive" style="margin-bottom:20px;">
+                            <table id="tableIndSummaryCE">
+                                <thead><tr><th>Media Global</th><th>Competencias Aprobadas</th><th>Competencias Suspensas</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Gráfico Comparativo -->
+                        <div style="margin-bottom:30px;">
+                            <h4 style="text-align:center; color:var(--text-light); margin-bottom:10px;">Comparativa: Alumno vs Grupo</h4>
+                            <div class="chart-container" style="height:300px;">
+                                <canvas id="chartIndCE"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Tabla Detallada -->
+                        <h4 style="color:var(--text-main); margin-bottom:10px;">Detalle de Calificaciones (Ordenado)</h4>
+                        <div class="table-responsive">
+                            <table id="tableIndDetailCE">
+                                <thead><tr><th>Competencia</th><th>Calificación</th><th>Estado</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENIDO: CRITERIOS -->
+            <div id="tab-criterios" class="tab-content">
+                
+                <!-- 1. Estadísticas Generales -->
+                <div class="card">
+                    <h3><i class="ph ph-calculator"></i> Estadísticas Generales (Criterios)</h3>
+                    <div class="table-responsive">
+                        <table id="tableStatsCrit">
+                            <thead>
+                                <tr>
+                                    <th>Nº Estudiantes</th>
+                                    <th>Nota Media</th>
+                                    <th>Aprobados (≥5)</th>
+                                    <th>Suspensos (&lt;5)</th>
+                                    <th>Sobresaliente</th>
+                                    <th>Notable</th>
+                                    <th>Bien</th>
+                                    <th>Suficiente</th>
+                                    <th>Insuficiente</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. Gráfico Lineal -->
+                <div class="card">
+                    <h3><i class="ph ph-chart-line"></i> Distribución de Notas Medias (Criterios)</h3>
+                    <div class="chart-container">
+                        <canvas id="chartLineCrit"></canvas>
+                    </div>
+                    <p style="text-align: center; margin-top: 10px; font-size: 0.9rem; color: #888;">Evolución de la nota media del grupo por cada criterio.</p>
+                </div>
+
+                <!-- 3. Análisis de Dificultad -->
+                <div class="card">
+                    <h3><i class="ph ph-list-magnifying-glass"></i> Análisis Detallado por Criterio</h3>
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        <table id="tableDiffCrit">
+                            <thead>
+                                <tr>
+                                    <th>Criterio</th>
+                                    <th>Media Grupo</th>
+                                    <th>Aprobados %</th>
+                                    <th>Suspensos %</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 4. Suspensos -->
+                <div class="card" style="border-left: 5px solid #EF5350;">
+                    <h3 style="color:#D32F2F"><i class="ph ph-warning-circle"></i> Alumnado con Dificultades (Por Criterio)</h3>
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table id="tableFailsCrit">
+                            <thead><tr><th>Criterio</th><th>Estudiantes con nota &lt; 5.0</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 5. ANÁLISIS INDIVIDUALIZADO CRITERIOS -->
+                <div class="card" style="border-top: 4px solid var(--secondary);">
+                    <h3 style="color:var(--secondary-dark)"><i class="ph ph-user-focus"></i> Análisis Individualizado (Criterios)</h3>
+                    <div class="ind-select-container">
+                        <label>Selecciona un estudiante:</label><br>
+                        <select id="selectIndCrit" class="ind-select" onchange="renderIndividualCrit()"></select>
+                    </div>
+                    
+                    <div id="reportIndCrit" class="individual-report">
+                        <!-- Tabla Resumen -->
+                        <div class="table-responsive" style="margin-bottom:20px;">
+                            <table id="tableIndSummaryCrit">
+                                <thead><tr><th>Media Global</th><th>Criterios Aprobados</th><th>Criterios Suspensos</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Gráfico Comparativo -->
+                        <div style="margin-bottom:30px;">
+                            <h4 style="text-align:center; color:var(--text-light); margin-bottom:10px;">Comparativa: Alumno vs Grupo</h4>
+                            <div class="chart-container" style="height:300px;">
+                                <canvas id="chartIndCrit"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Tabla Detallada -->
+                        <h4 style="color:var(--text-main); margin-bottom:10px;">Detalle de Calificaciones (Ordenado)</h4>
+                        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                            <table id="tableIndDetailCrit">
+                                <thead><tr><th>Criterio</th><th>Calificación</th><th>Estado</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENIDO: CONCLUSIONES -->
+            <div id="tab-conclusiones" class="tab-content">
+                <div class="card">
+                    <h3><i class="ph ph-brain"></i> Análisis Pedagógico Inteligente</h3>
+                    <div class="conclusions-grid">
+                        <div class="col-conclusion col-strength">
+                            <h4 style="color:#2E7D32; margin-bottom:15px;"><i class="ph ph-thumbs-up"></i> Puntos Fuertes Detectados</h4>
+                            <ul class="conclusion-list" id="listStrengths"></ul>
+                        </div>
+                        <div class="col-conclusion col-weakness">
+                            <h4 style="color:#C62828; margin-bottom:15px;"><i class="ph ph-trend-down"></i> Debilidades y Alertas</h4>
+                            <ul class="conclusion-list" id="listWeaknesses"></ul>
+                        </div>
+                        <div class="col-conclusion col-reco">
+                            <h4 style="color:#1565C0; margin-bottom:15px;"><i class="ph ph-chalkboard-teacher"></i> Orientaciones Pedagógicas</h4>
+                            <ul class="conclusion-list" id="listRecos"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENIDO: EXPORTACIÓN -->
+            <div id="tab-exportar" class="tab-content">
+                <div class="card" style="text-align: center;">
+                    <h3><i class="ph ph-download-simple"></i> Centro de Exportación</h3>
+                    <p style="margin-bottom: 30px;">Descarga informes completos y datos estructurados.</p>
+                    
+                    <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                        <button class="btn btn-pdf" onclick="exportPDF()">
+                            <i class="ph ph-file-pdf"></i> Informe General Completo (PDF)
+                        </button>
+
+                        <button class="btn btn-pdf-batch" onclick="exportBatchPDF()">
+                            <i class="ph ph-files"></i> Informes Individualizados (PDF)
+                        </button>
+                        
+                        <button class="btn btn-excel" onclick="exportExcel()">
+                            <i class="ph ph-microsoft-excel-logo"></i> Datos Excel
+                        </button>
+                        
+                        <button class="btn btn-danger" onclick="location.reload()">
+                            <i class="ph ph-trash"></i> Reiniciar App
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- Fin Results Screen -->
+    </div>
+
+    <footer>
+        <p>Creado por <a href="https://blogsaverroes.juntadeandalucia.es/ellocodelamochila/" target="_blank">El loco de la mochila</a></p>
+    </footer>
+
+    <script>
+        // --- ESTADO GLOBAL ---
+        let db = {
+            CE: { headers: [], students: [] },
+            Crit: { headers: [], students: [] }
+        };
+        let charts = {}; 
+        let filesReady = { CE: false, Crit: false };
+
+        // --- FUNCIONES UI ---
+        function openModal() { document.getElementById('infoModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('infoModal').style.display = 'none'; }
+        
+        // --- MANEJO DE ARCHIVOS ---
+        ['zoneCE', 'zoneCrit'].forEach(id => {
+            const zone = document.getElementById(id);
+            zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+            zone.addEventListener('dragleave', e => { e.preventDefault(); zone.classList.remove('dragover'); });
+            zone.addEventListener('drop', e => {
+                e.preventDefault(); zone.classList.remove('dragover');
+                const input = zone.querySelector('input');
+                if(e.dataTransfer.files.length) {
+                    input.files = e.dataTransfer.files;
+                    handleFile(input, id === 'zoneCE' ? 'CE' : 'Crit');
+                }
+            });
+        });
+
+        function handleFile(input, type) {
+            if(input.files.length) {
+                document.getElementById(`status${type}`).innerHTML = `<strong>${input.files[0].name}</strong> cargado.`;
+                document.getElementById(`zone${type}`).classList.add('loaded');
+                filesReady[type] = true;
+                if(filesReady.CE && filesReady.Crit) document.getElementById('analyzeBtn').classList.remove('hidden');
+            }
+        }
+
+        async function processData() {
+            try {
+                const fileCE = document.getElementById('fileCE').files[0];
+                const fileCrit = document.getElementById('fileCrit').files[0];
+                
+                db.CE = await parseExcel(fileCE);
+                db.Crit = await parseExcel(fileCrit);
+
+                if(db.CE.headers.length < 1 || db.Crit.headers.length < 1) throw new Error("Archivos vacíos o formato incorrecto.");
+
+                document.getElementById('uploadScreen').classList.add('hidden');
+                document.getElementById('resultsScreen').classList.remove('hidden');
+
+                renderDashboard();
+
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        // --- MODO DEMO ---
+        function runDemo() {
+            // Generar datos ficticios
+            const names = ["Sofía M.", "Mateo R.", "Valentina L.", "Santiago P.", "Isabella G.", "Daniel T.", "Camila F.", "Alejandro B.", "Lucía H.", "Manuel O."];
+            
+            // Generar estructura CE (6 competencias)
+            const headersCE = ["CE1", "CE2", "CE3", "CE4", "CE5", "CE6"];
+            const studentsCE = names.map(n => ({
+                name: n,
+                scores: headersCE.map(() => Math.floor(Math.random() * 6) + 4) // Notas entre 4 y 9
+            }));
+
+            // Generar estructura Crit (10 criterios)
+            const headersCrit = ["Crit 1.1", "Crit 1.2", "Crit 2.1", "Crit 2.2", "Crit 3.1", "Crit 4.1", "Crit 5.1", "Crit 5.2", "Crit 6.1", "Crit 6.2"];
+            const studentsCrit = names.map(n => ({
+                name: n,
+                scores: headersCrit.map(() => Math.floor(Math.random() * 7) + 3) // Notas entre 3 y 9 (más variación)
+            }));
+
+            db.CE = { headers: headersCE, students: studentsCE };
+            db.Crit = { headers: headersCrit, students: studentsCrit };
+
+            document.getElementById('uploadScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+
+            renderDashboard();
+        }
+
+        function parseExcel(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const json = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                    const headers = json[0].slice(1);
+                    const students = json.slice(1).map(row => ({
+                        name: row[0],
+                        scores: row.slice(1).map(v => parseFloat(v) || 0)
+                    })).filter(s => s.name); 
+                    resolve({ headers, students });
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        // --- CÁLCULOS ---
+        function calculateStats(dataset) {
+            const totalStudents = dataset.students.length;
+            const studentAvgs = dataset.students.map(s => s.scores.reduce((a,b)=>a+b,0)/s.scores.length);
+            const globalMean = studentAvgs.reduce((a,b)=>a+b,0)/totalStudents;
+
+            const stats = {
+                total: totalStudents,
+                mean: globalMean,
+                passed: studentAvgs.filter(n => n >= 5).length,
+                failed: studentAvgs.filter(n => n < 5).length,
+                dist: {
+                    sb: studentAvgs.filter(n => n >= 9).length,
+                    nt: studentAvgs.filter(n => n >= 7 && n < 9).length,
+                    bi: studentAvgs.filter(n => n >= 6 && n < 7).length,
+                    su: studentAvgs.filter(n => n >= 5 && n < 6).length,
+                    in: studentAvgs.filter(n => n < 5).length
+                }
+            };
+
+            const items = dataset.headers.map((h, i) => {
+                const scores = dataset.students.map(s => s.scores[i]);
+                const itemMean = scores.reduce((a,b)=>a+b,0)/totalStudents;
+                const passedArr = scores.filter(n => n >= 5);
+                return {
+                    name: h,
+                    mean: itemMean,
+                    passedCount: passedArr.length,
+                    passedPerc: (passedArr.length/totalStudents)*100,
+                    failedCount: scores.length - passedArr.length,
+                    failedPerc: ((scores.length - passedArr.length)/totalStudents)*100,
+                    failedNames: dataset.students.filter(s => s.scores[i] < 5).map(s => s.name)
+                };
+            });
+
+            return { global: stats, items: items };
+        }
+
+        // --- RENDER DASHBOARD ---
+        function renderDashboard() {
+            const statsCE = calculateStats(db.CE);
+            const statsCrit = calculateStats(db.Crit);
+
+            // Tab Competencias
+            renderStatsTable(statsCE.global, 'tableStatsCE');
+            renderLineChart(statsCE.items, 'chartLineCE', 'Competencias');
+            renderDiffTable(statsCE.items, 'tableDiffCE');
+            renderFailTable(statsCE.items, 'tableFailsCE');
+            initIndividualSelect(db.CE, 'selectIndCE');
+
+            // Tab Criterios
+            renderStatsTable(statsCrit.global, 'tableStatsCrit');
+            renderLineChart(statsCrit.items, 'chartLineCrit', 'Criterios');
+            renderDiffTable(statsCrit.items, 'tableDiffCrit');
+            renderFailTable(statsCrit.items, 'tableFailsCrit');
+            initIndividualSelect(db.Crit, 'selectIndCrit');
+
+            // Tab Conclusiones
+            renderConclusions(statsCE, statsCrit);
+        }
+
+        function renderStatsTable(stats, id) {
+            const p = n => ((n/stats.total)*100).toFixed(1) + '%';
+            document.querySelector(`#${id} tbody`).innerHTML = `
+                <tr>
+                    <td><b>${stats.total}</b></td>
+                    <td style="color:var(--primary-dark); font-weight:bold">${stats.mean.toFixed(2)}</td>
+                    <td><span class="badge bg-sb">${stats.passed} (${p(stats.passed)})</span></td>
+                    <td><span class="badge bg-in">${stats.failed} (${p(stats.failed)})</span></td>
+                    <td>${stats.dist.sb}</td>
+                    <td>${stats.dist.nt}</td>
+                    <td>${stats.dist.bi}</td>
+                    <td>${stats.dist.su}</td>
+                    <td>${stats.dist.in}</td>
+                </tr>`;
+        }
+
+        function renderLineChart(items, canvasId, label) {
+            if(charts[canvasId]) charts[canvasId].destroy();
+            charts[canvasId] = new Chart(document.getElementById(canvasId), {
+                type: 'line',
+                data: {
+                    labels: items.map(i => i.name),
+                    datasets: [{
+                        label: `Nota Media (${label})`,
+                        data: items.map(i => i.mean),
+                        borderColor: '#2E7D32',
+                        backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }, {
+                        label: 'Ref. Aprobado (5)',
+                        data: Array(items.length).fill(5),
+                        borderColor: '#FF7043',
+                        borderDash: [5,5],
+                        fill: false
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { min:0, max:10 } } }
+            });
+        }
+
+        function renderDiffTable(items, id) {
+            document.querySelector(`#${id} tbody`).innerHTML = items.map(i => {
+                const badge = i.mean < 5 ? 'bg-in' : (i.mean >= 8 ? 'bg-sb' : 'bg-nt');
+                const txt = i.mean < 5 ? 'Difícil' : (i.mean >= 8 ? 'Dominado' : 'Normal');
+                return `<tr>
+                    <td><b>${i.name}</b></td>
+                    <td>${i.mean.toFixed(2)}</td>
+                    <td>${i.passedCount} (<small>${i.passedPerc.toFixed(0)}%</small>)</td>
+                    <td>${i.failedCount} (<small>${i.failedPerc.toFixed(0)}%</small>)</td>
+                    <td><span class="badge ${badge}">${txt}</span></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderFailTable(items, id) {
+            const fails = items.filter(i => i.failedCount > 0);
+            const tbody = document.querySelector(`#${id} tbody`);
+            if(!fails.length) { tbody.innerHTML = '<tr><td colspan="2" align="center">¡Sin suspensos!</td></tr>'; return; }
+            tbody.innerHTML = fails.map(i => `<tr><td><b>${i.name}</b></td><td style="color:#C62828">${i.failedNames.join(', ')}</td></tr>`).join('');
+        }
+
+        // --- FUNCIONES ANÁLISIS INDIVIDUAL ---
+        function initIndividualSelect(dbRef, selectId) {
+            const sel = document.getElementById(selectId);
+            sel.innerHTML = '<option value="">-- Seleccionar Alumno --</option>';
+            dbRef.students.forEach((s, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = s.name;
+                sel.appendChild(opt);
+            });
+        }
+
+        function renderIndividualCE() {
+            renderIndividualReport(db.CE, 'selectIndCE', 'reportIndCE', 'tableIndSummaryCE', 'chartIndCE', 'tableIndDetailCE');
+        }
+
+        function renderIndividualCrit() {
+            renderIndividualReport(db.Crit, 'selectIndCrit', 'reportIndCrit', 'tableIndSummaryCrit', 'chartIndCrit', 'tableIndDetailCrit');
+        }
+
+        function renderIndividualReport(dataset, selectId, reportId, summaryId, chartId, detailId) {
+            const idx = document.getElementById(selectId).value;
+            const container = document.getElementById(reportId);
+            
+            if(idx === "") { container.style.display = 'none'; return; }
+            container.style.display = 'block';
+
+            const student = dataset.students[idx];
+            const avg = student.scores.reduce((a,b)=>a+b,0) / student.scores.length;
+            const passed = student.scores.filter(s => s >= 5).length;
+            const failed = student.scores.length - passed;
+
+            // Tabla Resumen
+            document.querySelector(`#${summaryId} tbody`).innerHTML = `
+                <tr>
+                    <td style="font-size:1.2rem; font-weight:bold; color:var(--primary-dark)">${avg.toFixed(2)}</td>
+                    <td><span class="badge bg-sb">${passed}</span></td>
+                    <td><span class="badge bg-in">${failed}</span></td>
+                </tr>`;
+
+            // Gráfico Comparativo
+            const groupMeans = dataset.headers.map((_, i) => {
+                return dataset.students.reduce((a,s) => a + s.scores[i], 0) / dataset.students.length;
+            });
+
+            if(charts[chartId]) charts[chartId].destroy();
+            charts[chartId] = new Chart(document.getElementById(chartId), {
+                type: 'line',
+                data: {
+                    labels: dataset.headers,
+                    datasets: [
+                        { label: 'Alumno', data: student.scores, borderColor: '#81D4FA', backgroundColor: 'rgba(129, 212, 250, 0.2)', borderWidth: 3, fill: true },
+                        { label: 'Media Grupo', data: groupMeans, borderColor: '#78909C', borderDash: [5,5], fill: false }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { min:0, max:10 } } }
+            });
+
+            // Tabla Detallada (Ordenada)
+            const detail = dataset.headers.map((h, i) => ({ name: h, score: student.scores[i] }));
+            detail.sort((a,b) => b.score - a.score);
+
+            document.querySelector(`#${detailId} tbody`).innerHTML = detail.map(d => {
+                const badge = d.score >= 5 ? 'bg-sb' : 'bg-in';
+                return `<tr><td>${d.name}</td><td><b>${d.score}</b></td><td><span class="badge ${badge}">${d.score >= 5 ? 'Aprobado' : 'Suspenso'}</span></td></tr>`;
+            }).join('');
+        }
+
+        // --- CONCLUSIONES EXHAUSTIVAS ---
+        function renderConclusions(ce, crit) {
+            const str = [], weak = [], reco = [];
+
+            // 1. Análisis de Medias Globales
+            if(ce.global.mean >= 7.5) {
+                str.push(`<strong>Rendimiento General Sobresaliente:</strong> El grupo mantiene un promedio en competencias de ${ce.global.mean.toFixed(2)}, lo que indica una sólida adquisición de los aprendizajes.`);
+            } else if(ce.global.mean >= 6) {
+                str.push(`<strong>Rendimiento General Satisfactorio:</strong> El grupo se sitúa en un promedio de ${ce.global.mean.toFixed(2)}, mostrando un desarrollo adecuado de las competencias.`);
+            } else {
+                weak.push(`<strong>Rendimiento General Bajo:</strong> El promedio de competencias (${ce.global.mean.toFixed(2)}) sugiere dificultades generalizadas en el aprendizaje.`);
+            }
+
+            // 2. Análisis de Elementos Específicos (Competencias)
+            const topCE = ce.items.filter(i => i.mean >= 8);
+            const lowCE = ce.items.filter(i => i.mean < 5);
+
+            if(topCE.length > 0) {
+                const names = topCE.map(i => i.name).join(", ");
+                str.push(`<strong>Puntos de Excelencia:</strong> Se destacan las competencias ${names} con calificaciones muy altas, sugiriendo que las estrategias didácticas empleadas aquí han sido muy efectivas.`);
+            }
+            if(lowCE.length > 0) {
+                const names = lowCE.map(i => i.name).join(", ");
+                weak.push(`<strong>Competencias Críticas:</strong> Se han detectado problemas significativos en ${names}. El alumnado no está alcanzando los mínimos exigidos.`);
+                reco.push(`<strong>Refuerzo Prioritario:</strong> Es urgente rediseñar actividades para las competencias ${names}, enfocándose en metodologías más prácticas o visuales.`);
+            }
+
+            // 3. Análisis de Criterios (Más granular)
+            const lowCrit = crit.items.filter(i => i.failedPerc > 40); // Criterios con +40% de suspensos
+            if(lowCrit.length > 0) {
+                weak.push(`<strong>Alertas Específicas en Criterios:</strong> ${lowCrit.length} criterios presentan una tasa de suspensos superior al 40%. Esto puede indicar un desajuste entre la evaluación y lo impartido en clase.`);
+                reco.push(`<strong>Revisión de Instrumentos:</strong> Revisar los instrumentos de evaluación utilizados para los criterios con mayor índice de fracaso (${lowCrit[0].name}, etc.) para asegurar que son adecuados.`);
+            }
+
+            // 4. Distribución del Alumnado
+            const failedStudentsPerc = (ce.global.dist.in / ce.global.total) * 100;
+            if(failedStudentsPerc > 30) {
+                reco.push(`<strong>Plan de Recuperación Grupal:</strong> Dado que más del 30% del grupo tiene calificación insuficiente, se recomienda establecer semanas de repaso intensivo.`);
+            } else if (failedStudentsPerc > 0) {
+                reco.push(`<strong>Atención a la Diversidad:</strong> Implementar planes de refuerzo individualizados para el alumnado que no ha superado los objetivos.`);
+            }
+
+            // 5. Heterogeneidad
+            if(ce.global.dist.sb > 0 && ce.global.dist.in > 0) {
+                reco.push(`<strong>Aprendizaje entre Iguales:</strong> Existe heterogeneidad en el grupo (hay Sobresalientes e Insuficientes). Utilice dinámicas de tutoría entre iguales para que los alumnos avanzados apoyen a los que tienen dificultades.`);
+            }
+
+            // 6. Cierres por defecto si está vacío
+            if(str.length === 0) str.push("El grupo mantiene un desempeño estable y homogéneo sin picos destacados.");
+            if(weak.length === 0) str.push("No se detectan debilidades críticas; el proceso de enseñanza-aprendizaje parece equilibrado.");
+            if(reco.length === 0) reco.push("Continuar con la metodología actual monitorizando casos puntuales.");
+
+            document.getElementById('listStrengths').innerHTML = str.map(s=>`<li>${s}</li>`).join('');
+            document.getElementById('listWeaknesses').innerHTML = weak.map(s=>`<li>${s}</li>`).join('');
+            document.getElementById('listRecos').innerHTML = reco.map(s=>`<li>${s}</li>`).join('');
+        }
+
+        // --- EXPORTACIÓN GENERAL MEJORADA ---
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Portada
+            doc.setFillColor(46, 125, 50); doc.rect(0,0,210,297,'F');
+            doc.setTextColor(255); doc.setFontSize(22);
+            doc.text("INFORME PEDAGÓGICO INTEGRAL", 105, 100, { align: 'center' });
+            doc.setFontSize(14); doc.text("Análisis de Competencias y Criterios", 105, 115, { align: 'center' });
+            doc.text("Generado automáticamente", 105, 125, { align: 'center' });
+            
+            doc.addPage(); doc.setTextColor(0);
+            
+            let y = 20;
+
+            // 1. Competencias
+            doc.setFontSize(16); doc.setTextColor(46, 125, 50); 
+            doc.text("1. Análisis de Competencias Específicas", 14, y); y+=10;
+            
+            doc.autoTable({ html: '#tableStatsCE', startY: y, theme: 'striped' }); 
+            y = doc.lastAutoTable.finalY + 15;
+            
+            doc.setFontSize(12); doc.setTextColor(0);
+            doc.text("Detalle por Competencia:", 14, y); y+=5;
+            doc.autoTable({ html: '#tableDiffCE', startY: y, theme: 'grid' });
+            
+            doc.addPage(); y = 20;
+
+            // 2. Criterios (¡Ahora con tabla detallada!)
+            doc.setFontSize(16); doc.setTextColor(2, 119, 189); 
+            doc.text("2. Análisis de Criterios de Evaluación", 14, y); y+=10;
+            
+            doc.autoTable({ html: '#tableStatsCrit', startY: y, theme: 'striped' }); 
+            y = doc.lastAutoTable.finalY + 15;
+
+            // TABLA DETALLADA CRITERIOS (Nueva Inclusión)
+            doc.setFontSize(12); doc.setTextColor(0);
+            doc.text("Detalle Exhaustivo por Criterio:", 14, y); y+=5;
+            doc.autoTable({ 
+                html: '#tableDiffCrit', 
+                startY: y, 
+                theme: 'grid',
+                headStyles: { fillColor: [2, 119, 189] } // Azul para diferenciar
+            });
+            
+            doc.save("Informe_General_Completo.pdf");
+        }
+
+        // --- EXPORTACIÓN INDIVIDUALIZADA ---
+        function exportExcel() {
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(document.getElementById('tableDiffCE')), "Competencias");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(document.getElementById('tableDiffCrit')), "Criterios");
+            XLSX.writeFile(wb, "Datos_Analisis.xlsx");
+        }
+
+        function exportBatchPDF() {
+            if(!db.CE.students.length) { alert("No hay datos cargados."); return; }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFillColor(92, 107, 192); 
+            doc.rect(0,0,210,297,'F');
+            doc.setTextColor(255);
+            doc.setFontSize(26);
+            doc.text("INFORMES INDIVIDUALIZADOS", 105, 120, { align: 'center' });
+            doc.setFontSize(16);
+            doc.text(`Fecha: ${new Date().toLocaleDateString()}`, 105, 135, { align: 'center' });
+
+            db.CE.students.forEach((student, index) => {
+                doc.addPage();
+                doc.setTextColor(0);
+                
+                doc.setFillColor(245, 245, 245);
+                doc.rect(0, 0, 210, 40, 'F');
+                doc.setFontSize(20);
+                doc.setTextColor(40, 53, 147);
+                doc.text(student.name.toUpperCase(), 14, 25);
+                
+                let y = 55;
+                doc.setFontSize(14); doc.setTextColor(46, 125, 50); 
+                doc.text("COMPETENCIAS ESPECÍFICAS", 14, y); y += 5;
+
+                const bodyCE = db.CE.headers.map((h, i) => [h, student.scores[i], student.scores[i]>=5?'Aprobado':'Suspenso']);
+                const avgCE = (student.scores.reduce((a,b)=>a+b,0)/student.scores.length).toFixed(2);
+                
+                doc.autoTable({
+                    head: [['Competencia', 'Nota', 'Estado']],
+                    body: bodyCE,
+                    startY: y,
+                    theme: 'grid',
+                    headStyles: { fillColor: [46, 125, 50] },
+                    foot: [['PROMEDIO', avgCE, '-']],
+                    showFoot: 'lastPage'
+                });
+
+                y = doc.lastAutoTable.finalY + 20;
+                const studentCrit = db.Crit.students[index];
+                if (y > 240) { doc.addPage(); y = 20; } 
+
+                doc.setFontSize(14); doc.setTextColor(2, 119, 189); 
+                doc.text("CRITERIOS DE EVALUACIÓN", 14, y); y += 5;
+
+                if(studentCrit) {
+                     const bodyCrit = db.Crit.headers.map((h, i) => [h, studentCrit.scores[i], studentCrit.scores[i]>=5?'Aprobado':'Suspenso']);
+                     const avgCrit = (studentCrit.scores.reduce((a,b)=>a+b,0)/studentCrit.scores.length).toFixed(2);
+                     doc.autoTable({
+                        head: [['Criterio', 'Nota', 'Estado']],
+                        body: bodyCrit,
+                        startY: y,
+                        theme: 'striped',
+                        headStyles: { fillColor: [2, 119, 189] },
+                        foot: [['PROMEDIO', avgCrit, '-']],
+                        showFoot: 'lastPage'
+                    });
+                }
+            });
+            doc.save("Informes_Individualizados.pdf");
+        }
+
+        // Tabs Logic
+        function showTab(id, btn) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
+        }
+    </script>
+
+
+</body></html>
